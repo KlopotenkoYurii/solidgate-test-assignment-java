@@ -81,6 +81,58 @@ class PaymentPageClientTest {
         assertThat(exception.getMessage()).isEqualTo("Solidgate API request failed with HTTP 422");
     }
 
+    @Test
+    void exposesSolidgateErrorWhenSuccessfulHttpResponseHasNoPaymentPage() {
+        server.enqueue(new MockResponse.Builder()
+                .code(200)
+                .addHeader("Content-Type", "application/json")
+                .body("""
+                        {
+                          "error": {
+                            "code": "2.01",
+                            "message": {
+                              "order.type": "is required"
+                            }
+                          }
+                        }
+                        """)
+                .build());
+
+        var exception = catchThrowableOfType(
+                PaymentPageCreationException.class,
+                () -> client.createPaymentPage(paymentPageRequest()));
+
+        assertThat(exception.errorCode()).isEqualTo("2.01");
+        assertThat(exception.getMessage())
+                .isEqualTo("Solidgate rejected payment page request with code 2.01: "
+                        + "{\"order.type\":\"is required\"}");
+    }
+
+    @Test
+    void exposesAuthenticationMessagesFromSolidgateErrorEnvelope() {
+        server.enqueue(new MockResponse.Builder()
+                .code(200)
+                .addHeader("Content-Type", "application/json")
+                .body("""
+                        {
+                          "error": {
+                            "code": "1.01",
+                            "messages": ["Authentication failed"]
+                          }
+                        }
+                        """)
+                .build());
+
+        var exception = catchThrowableOfType(
+                PaymentPageCreationException.class,
+                () -> client.createPaymentPage(paymentPageRequest()));
+
+        assertThat(exception.errorCode()).isEqualTo("1.01");
+        assertThat(exception.getMessage())
+                .isEqualTo("Solidgate rejected payment page request with code 1.01: "
+                        + "[\"Authentication failed\"]");
+    }
+
     private PaymentPageInitRequest paymentPageRequest() {
         return new PaymentPageInitRequest(
                 new PaymentPageInitRequest.Order(

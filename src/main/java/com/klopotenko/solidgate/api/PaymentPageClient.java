@@ -50,6 +50,25 @@ public final class PaymentPageClient {
             throw new SolidgateApiException(response.statusCode(), responseBody);
         }
 
-        return jsonMapper.read(responseBody, PaymentPageInitResponse.class);
+        var paymentPage = jsonMapper.read(responseBody, PaymentPageInitResponse.class);
+        if (paymentPage.url() == null || paymentPage.url().isBlank()) {
+            var errorCode = paymentPage.error() == null ? "unknown" : paymentPage.error().code();
+            var details = errorDetails(paymentPage.error());
+            throw new PaymentPageCreationException(errorCode, details);
+        }
+        return paymentPage;
+    }
+
+    private static String errorDetails(PaymentPageInitResponse.Error error) {
+        if (error == null) {
+            return "missing payment page URL";
+        }
+        if (error.message() != null) {
+            return error.message().toString();
+        }
+        if (error.messages() != null) {
+            return error.messages().toString();
+        }
+        return "missing payment page URL";
     }
 }
