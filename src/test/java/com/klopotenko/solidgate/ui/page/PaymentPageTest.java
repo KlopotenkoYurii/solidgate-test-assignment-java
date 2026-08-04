@@ -85,7 +85,7 @@ class PaymentPageTest {
                 <html lang="en">
                   <body>
                     <main>
-                      <h1>The payment was successful</h1>
+                      <div data-testid="status-title">Payment successful!</div>
                     </main>
                   </body>
                 </html>

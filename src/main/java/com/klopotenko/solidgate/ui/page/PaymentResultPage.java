@@ -14,7 +14,8 @@ public final class PaymentResultPage {
     private final SelenideElement statusTitle;
 
     public PaymentResultPage(SelenideDriver driver) {
-        statusTitle = driver.$("h1, h2, h3").as("payment status title");
+        statusTitle = driver.$("[data-testid='status-title'], h1, h2, h3")
+                .as("payment status title");
     }
 
     public PaymentResultPage shouldShowSuccessfulPayment() {
