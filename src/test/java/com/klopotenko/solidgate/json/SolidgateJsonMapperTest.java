@@ -1,0 +1,73 @@
+package com.klopotenko.solidgate.json;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.klopotenko.solidgate.api.model.OrderStatusRequest;
+import com.klopotenko.solidgate.api.model.OrderStatusResponse;
+import com.klopotenko.solidgate.api.model.PaymentPageInitRequest;
+import com.klopotenko.solidgate.api.model.PaymentPageInitResponse;
+import org.junit.jupiter.api.Test;
+
+class SolidgateJsonMapperTest {
+
+    private final SolidgateJsonMapper jsonMapper = new SolidgateJsonMapper();
+
+    @Test
+    void serializesPaymentPageRequestUsingApiFieldNamesAndOmitsAbsentOptionalFields() {
+        var request = new PaymentPageInitRequest(
+                "order-123", 1020, "USD", "Premium package", "test@solidgate.com", null, "WEB");
+
+        var json = jsonMapper.write(request);
+
+        assertThat(json).isEqualTo(
+                "{\"order_id\":\"order-123\",\"amount\":1020,\"currency\":\"USD\","
+                        + "\"order_description\":\"Premium package\","
+                        + "\"customer_email\":\"test@solidgate.com\",\"platform\":\"WEB\"}");
+    }
+
+    @Test
+    void serializesOrderStatusRequestUsingApiFieldName() {
+        var json = jsonMapper.write(new OrderStatusRequest("order-123"));
+
+        assertThat(json).isEqualTo("{\"order_id\":\"order-123\"}");
+    }
+
+    @Test
+    void deserializesPaymentPageResponse() {
+        var json = """
+                {
+                  "url": "https://pay.example/order-123",
+                  "id": "page-456",
+                  "provider_metadata": {"trace_id": "trace-789"}
+                }
+                """;
+
+        var response = jsonMapper.read(json, PaymentPageInitResponse.class);
+
+        assertThat(response.url()).isEqualTo("https://pay.example/order-123");
+        assertThat(response.id()).isEqualTo("page-456");
+    }
+
+    @Test
+    void deserializesOrderStatusResponse() {
+        var json = """
+                {
+                  "order": {
+                    "order_id": "order-123",
+                    "amount": 1020,
+                    "currency": "USD",
+                    "status": "settle_ok",
+                    "transactions": []
+                  },
+                  "extra": "ignored"
+                }
+                """;
+
+        var response = jsonMapper.read(json, OrderStatusResponse.class);
+
+        assertThat(response.order().orderId()).isEqualTo("order-123");
+        assertThat(response.order().amount()).isEqualTo(1020);
+        assertThat(response.order().currency()).isEqualTo("USD");
+        assertThat(response.order().status()).isEqualTo("settle_ok");
+    }
+}
