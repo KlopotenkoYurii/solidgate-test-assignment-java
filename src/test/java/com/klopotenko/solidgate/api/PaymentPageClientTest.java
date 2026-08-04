@@ -16,9 +16,9 @@ import org.junit.jupiter.api.Test;
 class PaymentPageClientTest {
 
     private static final String EXACT_REQUEST_BODY = """
-            {"order_id":"order-123","amount":1020,"currency":"USD","order_description":"Premium package","customer_email":"test@solidgate.com","platform":"WEB"}""";
+            {"order":{"order_id":"order-123","amount":1020,"currency":"USD","order_description":"Premium package","type":"auth","settle_interval":0,"force3ds":false,"customer_email":"test@solidgate.com","language":"en"},"page_customization":{"public_name":"Solidgate Test Store"}}""";
     private static final String EXPECTED_SIGNATURE =
-            "ZmM0NTY3MWYwY2QzOTIyNTg2ZTJjZmUzZGNhNmNiYjAwZjYzOGI4MWM0NjJmODc1ZDQ0OTIxY2ZiZDhjYzZkOTBhZWVhYTNjZGY1OWI5ZWM0ZDQ2MzlkYWM2MDRkZjczZjRmMWIxY2IzYmQ0ZmNhNTI4OTg0ZDAzYjlkYjIxNWE=";
+            "Y2VkN2RkNTdmMWNlMThiOWE5MzZhNWJjNGMxMTkyNzNmM2MyMjE1MzE2NjQ3MzMyMmUwMDM2ZmE4YzgwN2JmNGFiM2VmNTJmYWVkN2UyMWUwOWEwOWE2OTc5MGRlZGNmNWZlNGRiMTdhMTYzMmM3YjRiYTFmMzU0YjVmOGE0ZDU=";
 
     private MockWebServer server;
     private PaymentPageClient client;
@@ -83,6 +83,16 @@ class PaymentPageClientTest {
 
     private PaymentPageInitRequest paymentPageRequest() {
         return new PaymentPageInitRequest(
-                "order-123", 1020, "USD", "Premium package", "test@solidgate.com", null, "WEB");
+                new PaymentPageInitRequest.Order(
+                        "order-123",
+                        1020,
+                        "USD",
+                        "Premium package",
+                        "auth",
+                        0,
+                        false,
+                        "test@solidgate.com",
+                        "en"),
+                new PaymentPageInitRequest.PageCustomization("Solidgate Test Store"));
     }
 }
