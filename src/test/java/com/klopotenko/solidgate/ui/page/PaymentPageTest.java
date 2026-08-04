@@ -1,6 +1,7 @@
 package com.klopotenko.solidgate.ui.page;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.codeborne.selenide.SelenideConfig;
 import com.codeborne.selenide.SelenideDriver;
@@ -103,6 +104,38 @@ class PaymentPageTest {
         PaymentPage.open(driver, fixture.toUri().toString())
                 .payWith(TEST_CARD)
                 .shouldShowSuccessfulPayment();
+    }
+
+    @Test
+    void explainsVisibleCheckoutValidationErrorsWithoutWaitingForSuccessPage() throws IOException {
+        Path fixture = tempDirectory.resolve("invalid-payment-page.html");
+        Files.writeString(fixture, """
+                <!doctype html>
+                <html lang="en">
+                  <body>
+                    <div data-testid="cardNumber-field" data-errored="true">
+                      <label data-testid="cardNumber-label">Card number</label>
+                      <span id="cardNumber_error-text">Check card number</span>
+                    </div>
+                    <div data-testid="cardExpiryDate-field" data-errored="true">
+                      <label data-testid="cardExpiryDate-label">Card expiry</label>
+                      <span id="cardExpiryDate_error-text">Enter a valid expiry date</span>
+                    </div>
+                    <div data-testid="cardCvv-field" data-errored="true">
+                      <label data-testid="cardCvv-label">CVC</label>
+                      <span id="cardCvv_error-text">Enter a valid security code</span>
+                    </div>
+                  </body>
+                </html>
+                """);
+        driver.open(fixture.toUri().toString());
+
+        assertThatThrownBy(() -> new PaymentResultPage(driver).shouldShowSuccessfulPayment())
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Card number: Check card number")
+                .hasMessageContaining("Card expiry: Enter a valid expiry date")
+                .hasMessageContaining("CVC: Enter a valid security code")
+                .hasMessageNotContaining("Payment success message was not displayed");
     }
 
     private Path writePaymentFormFixture(String termsChecked) throws IOException {
