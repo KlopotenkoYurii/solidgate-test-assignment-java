@@ -1,7 +1,9 @@
 package com.klopotenko.solidgate.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.klopotenko.solidgate.api.PaymentPageCreationException;
 import com.klopotenko.solidgate.api.model.OrderStatusResponse;
 import com.klopotenko.solidgate.api.model.PaymentPageInitRequest;
 import com.klopotenko.solidgate.api.model.PaymentPageInitResponse;
@@ -48,12 +50,32 @@ class SuccessfulPaymentFlowTest {
         assertThat(requestedOrderIds).isEqualTo(List.of("order-123"));
     }
 
+    @Test
+    void explainsPaymentPageCreationFailureWithStepAndAction() {
+        var flow = new SuccessfulPaymentFlow(
+                request -> {
+                    throw new PaymentPageCreationException("1.01", "[\"Authentication failed\"]");
+                },
+                (pageUrl, card) -> {},
+                orderId -> settledOrder(orderId),
+                new OrderStatusAwaiter(Duration.ofSeconds(1), Duration.ofMillis(1)));
+
+        assertThatThrownBy(() -> flow.execute(request("order-123"), testCard()))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("[CREATE_PAYMENT_PAGE] FAILED")
+                .hasMessageContaining("verify SOLIDGATE_PUBLIC_KEY and SOLIDGATE_SECRET_KEY");
+    }
+
     private static PaymentPageInitRequest request(String orderId) {
         return new PaymentPageInitRequest(
                 new PaymentPageInitRequest.Order(
                         orderId, 1020, "USD", "Premium package", "auth", 0, false,
                         "test@solidgate.com", "en"),
                 new PaymentPageInitRequest.PageCustomization("Solidgate Test Store"));
+    }
+
+    private static CardDetails testCard() {
+        return new CardDetails("4067429974719265", "12/30", "123", "Test User", "test@solidgate.com");
     }
 
     private static OrderStatusResponse settledOrder(String orderId) {

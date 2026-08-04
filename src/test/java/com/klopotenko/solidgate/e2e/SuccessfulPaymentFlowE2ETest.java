@@ -9,6 +9,7 @@ import com.klopotenko.solidgate.api.PaymentPageClient;
 import com.klopotenko.solidgate.api.model.PaymentPageRequestBuilder;
 import com.klopotenko.solidgate.config.SolidgateCredentials;
 import com.klopotenko.solidgate.service.OrderStatusAwaiter;
+import com.klopotenko.solidgate.service.PaymentFlowReporter;
 import com.klopotenko.solidgate.service.SuccessfulPaymentFlow;
 import com.klopotenko.solidgate.ui.model.CardDetails;
 import com.klopotenko.solidgate.ui.page.PaymentPage;
@@ -63,7 +64,8 @@ class SuccessfulPaymentFlowE2ETest {
                 orderStatusClient::getOrderStatus,
                 new OrderStatusAwaiter(
                         Duration.ofSeconds(Long.getLong("status.timeout.seconds", 90L)),
-                        Duration.ofSeconds(Long.getLong("status.poll.seconds", 2L))));
+                        Duration.ofSeconds(Long.getLong("status.poll.seconds", 2L))),
+                PaymentFlowReporter.console(System.out));
 
         var result = flow.execute(request, SUCCESSFUL_TEST_CARD);
 
