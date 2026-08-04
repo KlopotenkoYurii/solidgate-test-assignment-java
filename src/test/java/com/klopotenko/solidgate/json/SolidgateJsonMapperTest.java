@@ -68,8 +68,23 @@ class SolidgateJsonMapperTest {
                     "order_id": "order-123",
                     "amount": 1020,
                     "currency": "USD",
-                    "status": "settle_ok",
-                    "transactions": []
+                    "status": "settle_ok"
+                  },
+                  "transaction": {
+                    "id": "transaction-456",
+                    "amount": 1020,
+                    "currency": "USD",
+                    "operation": "settle",
+                    "status": "success"
+                  },
+                  "transactions": {
+                    "transaction-456": {
+                      "id": "transaction-456",
+                      "amount": 1020,
+                      "currency": "USD",
+                      "operation": "settle",
+                      "status": "success"
+                    }
                   },
                   "extra": "ignored"
                 }
@@ -81,5 +96,12 @@ class SolidgateJsonMapperTest {
         assertThat(response.order().amount()).isEqualTo(1020);
         assertThat(response.order().currency()).isEqualTo("USD");
         assertThat(response.order().status()).isEqualTo("settle_ok");
+        assertThat(response.transaction().id()).isEqualTo("transaction-456");
+        assertThat(response.transaction().amount()).isEqualTo(1020);
+        assertThat(response.transaction().currency()).isEqualTo("USD");
+        assertThat(response.transaction().operation()).isEqualTo("settle");
+        assertThat(response.transaction().status()).isEqualTo("success");
+        assertThat(response.transactions()).containsOnlyKeys("transaction-456");
+        assertThat(response.transactions().get("transaction-456").status()).isEqualTo("success");
     }
 }
