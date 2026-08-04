@@ -36,8 +36,12 @@ public final class CardPaymentComponent {
         cardNumber.setValue(card.number());
         cardExpiryDate.setValue(card.expiry());
         cardCvv.setValue(card.cvv());
-        cardHolder.setValue(card.holder());
-        email.setValue(card.email());
+        if (cardHolder.exists()) {
+            cardHolder.setValue(card.holder());
+        }
+        if (email.exists()) {
+            email.setValue(card.email());
+        }
         if (termsCheckbox.exists() && !"true".equals(termsCheckbox.getAttribute("aria-checked"))) {
             termsCheckbox.click();
         }

@@ -66,6 +66,18 @@ class PaymentPageTest {
     }
 
     @Test
+    void submitsWhenOnlyRequiredCardFieldsAreConfigured() throws IOException {
+        Path fixture = writeMinimalPaymentFormFixture();
+
+        PaymentPage.open(driver, fixture.toUri().toString()).payWith(TEST_CARD);
+
+        assertThat(driver.$("[data-testid='cardNumber']").getValue()).isEqualTo(TEST_CARD.number());
+        assertThat(driver.$("[data-testid='cardExpiryDate']").getValue()).isEqualTo(TEST_CARD.expiry());
+        assertThat(driver.$("[data-testid='cardCvv']").getValue()).isEqualTo(TEST_CARD.cvv());
+        assertThat(driver.$("body").getAttribute("data-submitted")).isEqualTo("true");
+    }
+
+    @Test
     void recognizesSuccessfulPaymentResult() throws IOException {
         Path fixture = tempDirectory.resolve("successful-payment.html");
         Files.writeString(fixture, """
@@ -123,6 +135,23 @@ class PaymentPageTest {
                   </body>
                 </html>
                 """.formatted(termsCheckbox, submitAction));
+        return fixture;
+    }
+
+    private Path writeMinimalPaymentFormFixture() throws IOException {
+        Path fixture = tempDirectory.resolve("minimal-payment-page.html");
+        Files.writeString(fixture, """
+                <!doctype html>
+                <html lang="en">
+                  <body data-submitted="false">
+                    <input data-testid="cardNumber">
+                    <input data-testid="cardExpiryDate">
+                    <input data-testid="cardCvv">
+                    <button data-testid="submit" type="button"
+                            onclick="document.body.setAttribute('data-submitted', 'true')">Pay</button>
+                  </body>
+                </html>
+                """);
         return fixture;
     }
 }
