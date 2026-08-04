@@ -15,14 +15,26 @@ class SolidgateJsonMapperTest {
     @Test
     void serializesPaymentPageRequestUsingApiFieldNamesAndOmitsAbsentOptionalFields() {
         var request = new PaymentPageInitRequest(
-                "order-123", 1020, "USD", "Premium package", "test@solidgate.com", null, "WEB");
+                new PaymentPageInitRequest.Order(
+                        "order-123",
+                        1020,
+                        "USD",
+                        "Premium package",
+                        "auth",
+                        0,
+                        false,
+                        "test@solidgate.com",
+                        "en"),
+                new PaymentPageInitRequest.PageCustomization("Solidgate Test Store"));
 
         var json = jsonMapper.write(request);
 
         assertThat(json).isEqualTo(
-                "{\"order_id\":\"order-123\",\"amount\":1020,\"currency\":\"USD\","
-                        + "\"order_description\":\"Premium package\","
-                        + "\"customer_email\":\"test@solidgate.com\",\"platform\":\"WEB\"}");
+                "{\"order\":{\"order_id\":\"order-123\",\"amount\":1020,\"currency\":\"USD\","
+                        + "\"order_description\":\"Premium package\",\"type\":\"auth\","
+                        + "\"settle_interval\":0,\"force3ds\":false,"
+                        + "\"customer_email\":\"test@solidgate.com\",\"language\":\"en\"},"
+                        + "\"page_customization\":{\"public_name\":\"Solidgate Test Store\"}}");
     }
 
     @Test
