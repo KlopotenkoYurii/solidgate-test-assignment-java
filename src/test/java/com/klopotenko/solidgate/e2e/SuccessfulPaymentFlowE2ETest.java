@@ -68,12 +68,12 @@ class SuccessfulPaymentFlowE2ETest {
         var result = flow.execute(request, SUCCESSFUL_TEST_CARD);
 
         assertThat(result.order().orderId()).isEqualTo(request.order().orderId());
-        assertThat(result.order().amount()).isEqualTo(ORDER_AMOUNT);
-        assertThat(result.order().currency()).isEqualTo(ORDER_CURRENCY);
+        assertThat(result.order().amount()).isEqualTo(request.order().amount());
+        assertThat(result.order().currency()).isEqualTo(request.order().currency());
         assertThat(result.order().status()).isEqualTo("settle_ok");
         assertThat(result.transactions().values()).anySatisfy(transaction -> {
-            assertThat(transaction.amount()).isEqualTo(ORDER_AMOUNT);
-            assertThat(transaction.currency()).isEqualTo(ORDER_CURRENCY);
+            assertThat(transaction.amount()).isEqualTo(request.order().amount());
+            assertThat(transaction.currency()).isEqualTo(request.order().currency());
             assertThat(transaction.operation()).isEqualTo("settle");
             assertThat(transaction.status()).isEqualTo("success");
         });
